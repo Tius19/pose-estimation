@@ -8,15 +8,16 @@ detector = cv2.aruco.ArucoDetector(dictionary, parameters)
 
 # Map marker IDs to their respective objects
 objects = {
-    1: "Cardboard Box",
-    2: "Cardboard Box",
-    3: "Cardboard Box",
-    4: "Cardboard Box",
-    5: "Cardboard Box",
-    6: "Cardboard Box",
+    1: "Carton",
+    2: "Carton",
+    3: "Carton",
+    4: "Carton",
+    5: "Carton",
+    6: "Carton",
     7: "Laptop",
     8: "Laptop"
 }
+
 MARKER_LENGTH = 0.096
 L = MARKER_LENGTH
 
@@ -89,7 +90,7 @@ object_points = np.array([
 ], dtype=np.float32)
 
 # Load the camera matrix and distortion coefficients from calibration
-data = np.load("camera_calibration.npz")
+data = np.load("camera_calibration_new.npz")
 K = data["camera_matrix"]
 dist = data["dist_coeffs"]
 
@@ -129,7 +130,6 @@ while cap.isOpened():
 
     # Estimate one pose for each detected physical object
     for i, (name, group) in enumerate(groups.items()):
-        
         # Use square-marker PnP for one marker and general PnP for multiple markers
         if len(group["ids"]) == 1:
             success, rvec, tvec = single_marker_pose(group["ids"][0], group["image_points"][0], K, dist)
