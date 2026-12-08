@@ -6,9 +6,9 @@ venv/
 .env
 
 # Dataset images & trained weights (keep data.yaml)
-data/**/train/
-data/**/valid/
-data/**/test/
+dataset/train/
+dataset/valid/
+dataset/test/
 runs/
 *ncnn_model/
 *.pt
