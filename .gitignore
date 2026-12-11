@@ -13,7 +13,7 @@ runs/
 *ncnn_model/
 *.pt
 *.onnx
-*.zip
+
 
 # ROS 2 build artifacts (if someone builds inside the repo)
 build/
