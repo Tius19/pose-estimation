@@ -1,0 +1,151 @@
+# PDE3802 Assessment 2 - object configuration
+# All distances in METRES. Edit this file, not the Python code.
+
+parent_frame: camera_optical_frame   # TF parent for every object
+smoothing_alpha: 0.6                 # 1.0 = no smoothing, 0.3 = very smooth (more lag)
+
+camera:
+  device: 0                          # /dev/video0
+  width: 640
+  height: 480                        # must match the calibration resolution
+  fps: 15
+  calib_file: /root/ros2_ws/src/pde3802_pose/config/calib.npz
+
+ # Aruco Tags
+aruco:
+  enabled: true
+  dictionary: DICT_4X4_50
+  markers:                           # marker ids : TF frame name, marker size and 3D position and orientation of markers relative to the object
+    # Cardboard box (0.315 x 0.195 x 0.120 m)
+    1:
+      frame: cardboard_box
+      size_m: 0.100
+      center: [0.0, -0.0975, 0.0]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    2:
+      frame: cardboard_box
+      size_m: 0.100
+      center: [0.0, 0.0975, 0.0]
+      right: [-1.0, 0.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    3:
+      frame: cardboard_box
+      size_m: 0.100
+      center: [-0.1575, 0.0, 0.0]
+      right: [0.0, -1.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    4:
+      frame: cardboard_box
+      size_m: 0.100
+      center: [0.1575, 0.0, 0.0]
+      right: [0.0, 1.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    5:
+      frame: cardboard_box
+      size_m: 0.100
+      center: [0.0, 0.0, 0.060]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, 1.0, 0.0]
+    6:
+      frame: cardboard_box
+      size_m: 0.100
+      center: [0.0, 0.0, -0.060]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, -1.0, 0.0]
+    # Laptop (0.380 x 0.260 x 0.020 m)
+    7:
+      frame: laptop
+      size_m: 0.100
+      center: [0.0, 0.0, 0.010]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, 1.0, 0.0]
+    8:
+      frame: laptop
+      size_m: 0.100
+      center: [0.0, 0.0, -0.010]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, -1.0, 0.0]
+
+ # April Tags
+apriltag:
+  enabled: true
+  dictionary: DICT_APRILTAG_36h11
+  markers:                           # marker ids : TF frame name, marker size and 3D position and orientation of markers relative to the object
+    # Clipboard (0.222 x 0.015 x 0.360 m)
+    1:
+      frame: clipboard
+      size_m: 0.100
+      center: [0.0, -0.0075, 0.0]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    2:
+      frame: clipboard
+      size_m: 0.100
+      center: [0.0, 0.0075, 0.0]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, 0.0, -1.0]
+    # Food container (0.185 x 0.185 x 0.110 m)
+    3:
+      frame: food_container
+      size_m: 0.060
+      center: [0.0, -0.0925, 0.0]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    4:
+      frame: food_container
+      size_m: 0.060
+      center: [0.0, 0.0925, 0.0]
+      right: [-1.0, 0.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    5:
+      frame: food_container
+      size_m: 0.060
+      center: [-0.0925, 0.0, 0.0]
+      right: [0.0, -1.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    6:
+      frame: food_container
+      size_m: 0.060
+      center: [0.0925, 0.0, 0.0]
+      right: [0.0, 1.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    7:
+      frame: food_container
+      size_m: 0.100
+      center: [0.0, 0.0, 0.055]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, 1.0, 0.0]
+    8:
+      frame: food_container
+      size_m: 0.100
+      center: [0.0, 0.0, -0.055]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, -1.0, 0.0]
+    # Binder (0.280 x 0.060 x 0.318 m)
+    9:
+      frame: binder
+      size_m: 0.100
+      center: [0.0, -0.030, 0.0]
+      right: [1.0, 0.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    10:
+      frame: binder
+      size_m: 0.100
+      center: [0.0, 0.030, 0.0]
+      right: [-1.0, 0.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+    11:
+      frame: binder
+      size_m: 0.060
+      center: [-0.140, 0.0, 0.0]
+      right: [0.0, -1.0, 0.0]
+      up: [0.0, 0.0, 1.0]
+
+ # Yolo object Detection model
+yolo_detector:
+  enabled: true
+  path: /root/ros2_ws/src/pde3802_pose/models/best_ncnn_model
+  imgsz: 416                         # same as used for export
+  conf: 0.5                          # object confidence threshold
+
