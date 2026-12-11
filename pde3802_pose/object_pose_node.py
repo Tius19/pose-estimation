@@ -26,8 +26,8 @@ from pde3802_pose import pose_utils as pu
 DEFAULT_CONFIG = '/root/ros2_ws/src/pde3802_pose/config/objects.yaml'
 
 def marker_corners(center, right, up, length):
-    """Compute four 3D corners coordinates of a square marker in the object's local coordinate frame
-    given its center, orientation vectors and side length"""
+    """Compute coordinates of marker to object's local coordinate frame
+    with its center, orientation and side length"""
     center = np.array(center, dtype=np.float32)
     right = np.array(right, dtype=np.float32) * (length / 2.0)
     up = np.array(up, dtype=np.float32) * (length / 2.0)
@@ -72,7 +72,7 @@ class ObjectPoseNode(Node):
         self.get_logger().info(f'Camera open at {w}x{h}')
 
         # ---- ArUco & April Tags ----
-        # Build one OpenCV ArucoDetector per enabled dictionary and precompute 3D marker corners
+        # Build one OpenCV ArucoDetector per dictionary + precompute 3D marker corners
         self.detectors = []
         for section in ('aruco', 'apriltag'):
             cfg_sec = self.cfg.get(section, {}) or {}
@@ -113,7 +113,7 @@ class ObjectPoseNode(Node):
 
     # ------------------------------------------------------------------
     def make_transform(self, child_frame, t, q, stamp):
-        """Construct a ROS 2 TransformStamped message from translation t and quaternion q."""
+        """Construct ROS 2 TransformStamped message from translation and quaternion """
         msg = TransformStamped()
         msg.header.stamp = stamp
         msg.header.frame_id = self.parent_frame     # camera optical frame
@@ -128,8 +128,8 @@ class ObjectPoseNode(Node):
         return msg
 
     def detect_markers(self, frame, gray):
-        """Detect all configured ArUco and AprilTag markers, group them by object,
-        and solve 6-DoF object pose relative to the camera optical frame."""
+        """Detect ArUco and AprilTag markers, group them by object,
+        and solve 6-DoF object pose relative to camera optical frame."""
         groups = {}
         for detector, markers in self.detectors:
             corners, ids, _ = detector.detectMarkers(gray)
@@ -149,8 +149,8 @@ class ObjectPoseNode(Node):
         found = []
         for name, grp in groups.items():
             if len(grp['info']) == 1:
-                # Single planar marker visible: use IPPE_SQUARE for ambiguity-free square pose,
-                # then transform from the marker frame to the object's geometric center
+                # Single marker visible: use IPPE_SQUARE for ambiguity-free square pose,
+                # then transform marker frame to object's center
                 info = grp['info'][0]
                 L = info['length']
                 obj_pts = np.array([[-L/2, L/2, 0], [L/2, L/2, 0], [L/2, -L/2, 0], [-L/2, -L/2, 0]], dtype=np.float32)
@@ -169,20 +169,22 @@ class ObjectPoseNode(Node):
                 tvec = m_tvec - obj_rot @ center
                 rvec, _ = cv2.Rodrigues(obj_rot)
             else:
-                # Multiple markers visible on the same object: solve 3D-2D correspondences jointly
+                # Multiple markers visible on same object:
+                # solve 3D-2D correspondences
                 pts_3d = np.concatenate(grp['object_points'])
                 pts_2d = np.concatenate(grp['image_points'])
                 ok, rvec, tvec = cv2.solvePnP(pts_3d, pts_2d, self.K, self.dist, flags=cv2.SOLVEPNP_SQPNP)
                 if not ok:
                     continue
-            # Compute mean pixel re-projection error as a pose quality metric
+            # Compute mean pixel re-projection error as pose quality metric
             proj, _ = cv2.projectPoints(np.concatenate(grp['object_points']), rvec, tvec, self.K, self.dist)
             err = float(np.mean(np.linalg.norm(proj.reshape(-1, 2) - np.concatenate(grp['image_points']), axis=1)))
             found.append((name, rvec, tvec, err))
         return found
 
     def detect_yolo(self, frame):
-        # Run YOLO11n inference and draw 2D bounding boxes and confidence labels on the frame
+        # Run YOLO11n inference +  draw 2D bounding boxes
+        # + confidence labels on frame
         r = self.model.predict(frame, imgsz=self.yolo_imgsz, conf=self.yolo_conf, verbose=False)[0]
         if r.boxes is None:
             return
@@ -194,7 +196,8 @@ class ObjectPoseNode(Node):
 
     # ------------------------------------------------------------------
     def tick(self):
-        # Main periodic callback: capture frame, estimate object poses, broadcast TF, and publish image
+        # Main callback: capture frame, estimate object poses, broadcast TF,
+        #  + publish image
         ok, frame = self.cap.read()
         if not ok:
             self.get_logger().warn('No camera frame', throttle_duration_sec=2.0)
@@ -202,12 +205,13 @@ class ObjectPoseNode(Node):
         stamp = self.get_clock().now().to_msg()
         gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
 
-        # Run 3D marker pose estimation and 2D YOLO object detection
+        # Run 3D marker pose estimation + 2D YOLO object detection
         detections = self.detect_markers(frame, gray)
         if self.yolo_enabled:
             self.detect_yolo(frame)
 
-        # Convert poses to TF transforms, apply temporal smoothing, and annotate debug view
+        # Convert poses to TF transforms, apply temporal smoothing,
+        #  + annotate debug view
         transforms = []
         for name, rvec, tvec, err in detections:
             t = tvec.reshape(3)
@@ -224,11 +228,11 @@ class ObjectPoseNode(Node):
                 f'{name}: t=({t[0]:+.3f}, {t[1]:+.3f}, {t[2]:+.3f}) m  reproj={err:.1f}px',
                 throttle_duration_sec=1.0)
 
-        # Broadcast all active object transforms in a single /tf batch
+        # Broadcast active object transforms in a single /tf batch
         if transforms:
             self.tf_broadcaster.sendTransform(transforms)
 
-        # Publish annotated debug image only when RViz or another subscriber is active
+        # Publish annotated debug image only when RViz is active
         if self.get_parameter('publish_image').value and self.image_pub.get_subscription_count() > 0:
             s = float(self.get_parameter('image_scale').value)
             small = cv2.resize(frame, None, fx=s, fy=s) if s != 1.0 else frame
