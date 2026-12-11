@@ -25,6 +25,12 @@ On the Raspberry Pi host, clone this repository directly as `pde3802_pose` insid
 2) mv pde3802_pose ~/pde3802_pose_backup 2>/dev/null || true
 3) git clone https://github.com/Tius19/pose-estimation.git pde3802_pose 
 
+#### Alternative: Transfer via USB Drive (If `git clone` Fails on the Pi)
+If the Raspberry Pi has no internet access or `git clone` fails:
+1) On a laptop with internet access, clone the repository (`git clone https://github.com/Tius19/pose-estimation.git pde3802_pose`) or download the repository ZIP from GitHub and extract/rename the folder to **`pde3802_pose`**.
+2) Copy the `pde3802_pose` folder onto a USB flash drive.
+3) Plug the USB drive into the Raspberry Pi, back up any existing starter folder (`mv ~/ros2_ws/src/pde3802_pose ~/pde3802_pose_backup 2>/dev/null || true`), and drag/copy the `pde3802_pose` folder from the USB drive into **`~/ros2_ws/src/`** (so the path is `~/ros2_ws/src/pde3802_pose`).
+4) Continue directly to **Step 2** below.
 
 ### Step 2: Allow GUI Access & Enter Docker
 Run `xhost +local:` on the Raspberry Pi desktop (once per reboot) so RViz2 can open a window:
