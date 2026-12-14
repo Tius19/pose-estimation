@@ -19,36 +19,36 @@ The pre-trained NCNN model is already included in `models/best_ncnn_model/`. If 
 - USB camera connected at `/dev/video0`
 
 ### Step 1: Clone into the ROS 2 Workspace
-On the Raspberry Pi host, clone this repository directly as `pde3802_pose` inside `~/ros2_ws/src` (if a starter `pde3802_pose` folder already exists, back it up first):
+On the Raspberry Pi host, clone this repository directly as `pde3802_pose` inside `~/ros2_ws/src` (if a starter `pde3802_pose` folder already exists, delete it first):
 
-1) cd ~/ros2_ws/src
-2) mv pde3802_pose ~/pde3802_pose_backup 2>/dev/null || true
-3) git clone https://github.com/Tius19/pose-estimation.git pde3802_pose 
+1) `cd ~/ros2_ws/src`
+2) `rm -rf pde3802_pose`
+3) `git clone https://github.com/Tius19/pose-estimation.git pde3802_pose` 
 
 #### Alternative: Transfer via USB Drive (If `git clone` Fails on the Pi)
 If the Raspberry Pi has no internet access or `git clone` fails:
 1) On a laptop with internet access, clone the repository (`git clone https://github.com/Tius19/pose-estimation.git pde3802_pose`) or download the repository ZIP from GitHub and extract/rename the folder to **`pde3802_pose`**.
 2) Copy the `pde3802_pose` folder onto a USB flash drive.
-3) Plug the USB drive into the Raspberry Pi, back up any existing starter folder (`mv ~/ros2_ws/src/pde3802_pose ~/pde3802_pose_backup 2>/dev/null || true`), and drag/copy the `pde3802_pose` folder from the USB drive into **`~/ros2_ws/src/`** (so the path is `~/ros2_ws/src/pde3802_pose`).
+3) Plug the USB drive into the Raspberry Pi, delete any existing starter folder (`rm -rf ~/ros2_ws/src/pde3802_pose`), and drag/copy the `pde3802_pose` folder from the USB drive into **`~/ros2_ws/src/`** (so the path is `~/ros2_ws/src/pde3802_pose`).
 4) Continue directly to **Step 2** below.
 
 ### Step 2: Allow GUI Access & Enter Docker
-Run `xhost +local:` on the Raspberry Pi desktop (once per reboot) so RViz2 can open a window:
+Run `xhost +local:` on the Raspberry Pi desktop so RViz2 can open a window:
 
-1) xhost +local:
-2) cd ~/pde3802_docker && docker compose exec ros bash (move into docker container and open a terminal in the ros container)
+1) `xhost +local:` (once per reboot)
+2) `cd ~/pde3802_docker && docker compose exec ros bash` (move into docker container and open a terminal in the ros container)
 
 ### Step 3: Build & Source the Package
 Inside the Docker container (`/root/ros2_ws`):
 
-1) cd /root/ros2_ws
-2) colcon build --packages-select pde3802_pose --symlink-install (build)
-3) source install/setup.bash
+1) `cd /root/ros2_ws`
+2) `colcon build --packages-select pde3802_pose --symlink-install` (build)
+3) `source install/setup.bash`
 
 ### Step 4: Launch the Live Demo
 Start `static_transform_publisher` (`camera_link` -> `camera_optical_frame`), `object_pose_node`, and `rviz2`:
 
-1) ros2 launch pde3802_pose pose_demo.launch.py (Inside the Docker container (`/root/ros2_ws`))
+1) `ros2 launch pde3802_pose pose_demo.launch.py` (Inside the Docker container (`/root/ros2_ws`))
 (The image might take a bit of time to load in the docked image panel)
 
 ## 2. One Example of Expected Outputs
